@@ -23,6 +23,7 @@ import hero from "@/assets/hero.jpg";
 import heroPortrait from "@/assets/hero-portrait.jpg";
 import p1 from "@/assets/p1.jpg";
 import p2 from "@/assets/p2.jpg";
+import { translations, type Lang } from "@/lib/i18n";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -43,15 +44,23 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const navigation = [
-  { id: "beranda", label: "Beranda" },
-  { id: "tentang", label: "Tentang" },
-  { id: "keahlian", label: "Keahlian" },
-  { id: "proyek", label: "Proyek" },
-  { id: "pengalaman", label: "Pengalaman" },
-  { id: "prestasi", label: "Prestasi" },
-  { id: "kontak", label: "Kontak" },
+const pillarIcons = [Code2, ShieldCheck, Bot, Terminal];
+
+const projectMedia = [
+  { img: p1, link: "https://nutrishare.web.id" },
+  { img: p2, link: "https://ruang.rapsdev.web.id" },
+  { img: hero, link: "https://github.com/ArrafiNurHafiz/AutoSec-Patch" },
 ];
+
+const navIds = [
+  "beranda",
+  "tentang",
+  "keahlian",
+  "proyek",
+  "pengalaman",
+  "prestasi",
+  "kontak",
+] as const;
 
 const socials = [
   { icon: Github, label: "GitHub", href: "https://github.com/ArrafiNurHafiz" },
@@ -64,134 +73,6 @@ const socials = [
   { icon: Instagram, label: "Instagram", href: "https://www.instagram.com/affiizzz/" },
   { icon: Music2, label: "TikTok", href: "https://www.tiktok.com/@arrafinurhz" },
   { icon: Mail, label: "Email", href: "mailto:arrafinur3@gmail.com" },
-];
-
-const pillars = [
-  {
-    icon: Code2,
-    title: "Full-Stack Web",
-    desc: "Arsitektur frontend modern React & Next.js, API RESTful tangguh, dan database relasional.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Application Security",
-    desc: "Penerapan pertahanan AppSec terverifikasi, Zero-Knowledge Proof (Semaphore), dan kontrol RBAC.",
-  },
-  {
-    icon: Bot,
-    title: "AI & Otomasi",
-    desc: "Eksplorasi multi-agent AI swarm, sistem pendukung keputusan (TOPSIS), dan workflow otomasi.",
-  },
-  {
-    icon: Terminal,
-    title: "Linux & DevOps",
-    desc: "Pengembangan harian di lingkungan Linux murni, containerisasi Docker, dan manajemen server.",
-  },
-];
-
-const stacks = [
-  {
-    category: "Frontend Architecture",
-    items: ["React & Next.js", "TypeScript (Strict)", "Tailwind CSS", "TanStack Query/Router"],
-  },
-  {
-    category: "Backend & Database",
-    items: ["Node.js & Express", "PHP & Laravel", "FastAPI (Python)", "MySQL & PostgreSQL"],
-  },
-  {
-    category: "Security & Infrastructure",
-    items: ["Zero-Knowledge (ZKP)", "Docker & Compose", "Linux OS Core", "Git & CI/CD Pipelines"],
-  },
-];
-
-const projects = [
-  {
-    img: p1,
-    title: "Nutri-Share",
-    tag: "Decision Support System",
-    desc: "Sistem pendukung keputusan berbasis web untuk distribusi makanan surplus & foodbank dengan metode Hybrid Entropy-TOPSIS.",
-    link: "https://nutrishare.web.id",
-  },
-  {
-    img: p2,
-    title: "RUANG AMAN",
-    tag: "Zero-Knowledge Proof",
-    desc: "Platform whistleblowing pelaporan perundungan anonim dengan verifikasi kriptografi Semaphore ZKP tanpa mengungkap identitas pelapor.",
-    link: "https://ruang.rapsdev.web.id",
-  },
-  {
-    img: hero,
-    title: "AutoSec-Patch",
-    tag: "Autonomous AI Swarm",
-    desc: "Adversarial Co-Evolution Multi-Agent Swarm untuk penemuan kerentanan kode dan penambalan patch keamanan secara mandiri.",
-    link: "https://github.com/ArrafiNurHafiz/AutoSec-Patch",
-  },
-];
-
-const experiences: {
-  period: string;
-  value: string;
-  role: string;
-  place: string;
-  detail: string;
-  highlights?: string[];
-}[] = [
-  {
-    period: "Agu 2026 – Sekarang",
-    value: "2026-08",
-    role: "Full-Stack Developer Intern",
-    place: "CV Karya Wahana Sentosa (KWaS)",
-    detail:
-      "Merancang dan membangun sistem pendamping Material Requirements Planning (MRP) berbasis otomasi dan AI Agent untuk pelacakan produksi (production tracking) serta Quality Control (QC) secara end-to-end.",
-    highlights: [
-      "Membangun sistem pendamping MRP terotomasi dengan AI Agent untuk memantau alur produksi, kebutuhan material, dan inspeksi Quality Control (QC) secara real-time.",
-      "Mengembangkan antarmuka frontend, backend API, dan integrasi sistem end-to-end guna mempercepat perencanaan serta eksekusi manufaktur.",
-      "Mendampingi stakeholder dalam memahami konsep MRP, alur kerja sistem, dan standarisasi pelacakan produksi serta QC digital.",
-    ],
-  },
-  {
-    period: "2024 – Sekarang",
-    value: "2024",
-    role: "Mahasiswa S1 Sistem Informasi",
-    place: "Universitas Teknologi Digital Indonesia (UTDI)",
-    detail:
-      "Mendalami rekayasa sistem perangkat lunak, komputasi pendukung keputusan, kriptografi terapan, dan administrasi basis data relasional.",
-  },
-  {
-    period: "2025 – Sekarang",
-    value: "2025",
-    role: "Tech Content Creator & Educator",
-    place: "YouTube @RapyTech & TikTok",
-    detail:
-      "Membagikan materi edukatif seputar ekosistem Linux, konfigurasi development environment, web engineering, dan otomasi kecerdasan buatan.",
-  },
-];
-
-const achievements = [
-  {
-    year: "2026",
-    title: "COMPSPHERE 12 — HACKSPHERE",
-    role: "Highest Pitching Score",
-    org: "International Web3 Hackathon (Devpost)",
-  },
-  {
-    year: "2026",
-    title: "GAYATAMA 2026",
-    role: "Finalis Web Technology",
-    org: "Universitas Negeri Surabaya",
-  },
-  {
-    year: "2026",
-    title: "IEEE YESIST12 2026",
-    role: "International Finalist",
-    org: "IEEE Indonesia Section & UNM",
-  },
-  {
-    year: "2026",
-    title: "Indonesia–Singapore Essay",
-    role: "Peringkat 100 / 314",
-    org: "Seamplified Media Pte. Ltd.",
-  },
 ];
 
 function SectionHead({ num, title, note }: { num: string; title: string; note: string }) {
@@ -233,6 +114,23 @@ function Index() {
   const [scrollProgress, setScrollProgress] = useState(0);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [lang, setLang] = useState<Lang>("en");
+
+  const t = translations[lang];
+
+  useEffect(() => {
+    const saved = window.localStorage.getItem("portfolio_lang");
+    if (saved === "en" || saved === "id") {
+      setLang(saved);
+    }
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    window.localStorage.setItem("portfolio_lang", lang);
+  }, [lang]);
+
+  const toggleLang = () => setLang((prev) => (prev === "en" ? "id" : "en"));
 
   useEffect(() => {
     const handleScroll = () => {
@@ -269,14 +167,8 @@ function Index() {
   return (
     <div className="portfolio relative min-h-[100dvh] w-full bg-paper text-ink">
       <div className="portfolio-ticker" aria-hidden="true">
-        <div>
-          FULL-STACK DEVELOPMENT ✳ APPLICATION SECURITY ✳ AI & OTOMASI ✳ FULL-STACK DEVELOPMENT ✳
-          APPLICATION SECURITY ✳ AI & OTOMASI ✳&nbsp;
-        </div>
-        <div>
-          FULL-STACK DEVELOPMENT ✳ APPLICATION SECURITY ✳ AI & OTOMASI ✳ FULL-STACK DEVELOPMENT ✳
-          APPLICATION SECURITY ✳ AI & OTOMASI ✳&nbsp;
-        </div>
+        <div>{t.ticker}</div>
+        <div>{t.ticker}</div>
       </div>
       {/* Mechanical static across the sheet */}
       <div
@@ -307,14 +199,29 @@ function Index() {
             </span>
           </a>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <span className="hidden font-mono text-[10px] uppercase tracking-[0.15em] text-ink-faint lg:inline">
               REV 2.6
             </span>
             <button
               type="button"
+              onClick={toggleLang}
+              className="portfolio-lang-toggle"
+              aria-label={
+                lang === "en" ? "Switch language to Indonesian" : "Ganti bahasa ke Inggris"
+              }
+              title={lang === "en" ? "Switch to Indonesian" : "Switch to English"}
+            >
+              <span className={lang === "en" ? "opacity-100" : "opacity-45"}>EN</span>
+              <span aria-hidden="true" className="opacity-35">
+                /
+              </span>
+              <span className={lang === "id" ? "opacity-100" : "opacity-45"}>ID</span>
+            </button>
+            <button
+              type="button"
               className="portfolio-menu-toggle"
-              aria-label={menuOpen ? "Tutup navigasi" : "Buka navigasi"}
+              aria-label={menuOpen ? t.header.closeMenu : t.header.openMenu}
               aria-expanded={menuOpen}
               aria-controls="portfolio-navigation"
               onClick={() => setMenuOpen((open) => !open)}
@@ -322,7 +229,7 @@ function Index() {
               {menuOpen ? <X size={21} /> : <Plus size={21} />}
             </button>
             <a href="#kontak" className="btn-fill !px-3 !py-1.5 !text-[11px]">
-              Hubungi <ArrowUpRight size={12} />
+              {t.header.contactCta} <ArrowUpRight size={12} />
             </a>
           </div>
         </div>
@@ -332,15 +239,15 @@ function Index() {
           aria-label="Section index"
           className="flex overflow-x-auto border-t border-ink bg-paper-2"
         >
-          {navigation.map((item, i) => (
+          {navIds.map((id, i) => (
             <a
-              key={item.id}
-              href={`#${item.id}`}
+              key={id}
+              href={`#${id}`}
               onClick={() => setMenuOpen(false)}
               className="flex shrink-0 items-center gap-1.5 border-r border-ink px-3 py-2 font-mono text-[10px] uppercase tracking-[0.12em] text-ink transition-colors last:border-r-0 hover:bg-ink hover:text-paper sm:text-[11px]"
             >
               <span className="text-ink-faint">{String(i + 1).padStart(2, "0")}</span>
-              {item.label}
+              {t.nav[id]}
             </a>
           ))}
         </nav>
@@ -374,15 +281,13 @@ function Index() {
             <span>DOC-ID / ANH-PORT-2026</span>
             <span className="hidden sm:inline">LAT -7.7956° / LON 110.3695°</span>
             <span className="hidden md:inline">SHEET 01 / 01</span>
-            <span className="bg-hazard px-2 py-0.5 font-bold text-white">
-              STATUS: OPEN FOR WORK
-            </span>
+            <span className="bg-hazard px-2 py-0.5 font-bold text-white">{t.hero.status}</span>
           </div>
 
           <div className="grid gap-8 md:grid-cols-12 md:gap-10">
             <div className="md:col-span-7">
               <span className="inline-block bg-hazard px-2.5 py-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-white">
-                Software Engineer / Full-Stack Developer / AI Engineer
+                {t.hero.roleBadge}
               </span>
 
               <h1
@@ -406,19 +311,17 @@ function Index() {
               </div>
 
               <p className="mt-6 max-w-xl text-sm leading-relaxed text-ink-soft md:text-base">
-                Mahasiswa Sistem Informasi UTDI — Software Engineer, Full-Stack Developer, &amp; AI
-                Engineer. Berfokus pada rekayasa modern web architecture, keamanan sistem
-                terdesentralisasi, Zero-Knowledge Proofs, dan otomasi berbasis AI.
+                {t.hero.bio}
               </p>
 
               <div className="mt-5 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-faint">
                 <MapPin size={13} className="shrink-0" />
-                <span>Yogyakarta, Indonesia · Universitas Teknologi Digital Indonesia (UTDI)</span>
+                <span>{t.hero.location}</span>
               </div>
 
               <div className="mt-7 flex flex-wrap gap-3">
                 <a href="#proyek" className="btn-fill">
-                  Lihat Karya &amp; Proyek <ArrowRight size={14} />
+                  {t.hero.viewProjects} <ArrowRight size={14} />
                 </a>
                 <a
                   href="/CV_Arrafi_Nur_Hafiz.pdf"
@@ -426,7 +329,7 @@ function Index() {
                   rel="noopener noreferrer"
                   className="btn-line"
                 >
-                  Download CV <ExternalLink size={13} />
+                  {t.hero.downloadCv} <ExternalLink size={13} />
                 </a>
               </div>
 
@@ -491,7 +394,7 @@ function Index() {
                   <span className="text-ink-faint">FIG. 01 — OPERATOR / PLATE A</span>
                   <span className="flex items-center gap-1.5 font-bold text-ink">
                     <span aria-hidden="true" className="h-2 w-2 bg-hazard" />
-                    Available
+                    {t.hero.available}
                   </span>
                 </figcaption>
               </figure>
@@ -502,8 +405,8 @@ function Index() {
         {/* OVERVIEW PILLARS */}
         <section data-reveal className="border-b-2 border-ink px-4 py-8 sm:px-6 md:px-10 md:py-12">
           <div className="grid gap-px border-2 border-ink bg-ink sm:grid-cols-2 lg:grid-cols-4">
-            {pillars.map((item, idx) => {
-              const Icon = item.icon;
+            {t.pillars.map((item, idx) => {
+              const Icon = pillarIcons[idx] ?? Code2;
               return (
                 <div
                   key={item.title}
@@ -535,7 +438,7 @@ function Index() {
           data-reveal
           className="border-b-2 border-ink px-4 py-8 sm:px-6 md:px-10 md:py-12"
         >
-          <SectionHead num="02" title="Tentang Saya" note="BIO & LATAR BELAKANG" />
+          <SectionHead num="02" title={t.about.sectionTitle} note={t.about.sectionNote} />
 
           <div className="grid gap-px border-2 border-ink bg-ink md:grid-cols-12">
             <div className="bg-paper p-3 md:col-span-5">
@@ -557,35 +460,28 @@ function Index() {
                 [ INTRO_DOSSIER ]
               </span>
               <h3 className="mt-3 font-display text-lg uppercase leading-[1.1] tracking-[-0.015em] md:text-2xl lg:text-3xl">
-                Mengembangkan sistem perangkat lunak yang aman, andal, dan bermanfaat nyata.
+                {t.about.headline}
               </h3>
               <div className="mt-4 space-y-3 text-sm leading-relaxed text-ink-soft">
-                <p>
-                  Saya adalah mahasiswa Sistem Informasi di Universitas Teknologi Digital Indonesia
-                  (UTDI) yang berfokus pada rekayasa web modern dari hulu ke hilir.
-                </p>
-                <p>
-                  Fokus eksplorasi saya meliputi pertahanan keamanan aplikasi, kriptografi
-                  desentralisasi Zero-Knowledge, dan sistem kecerdasan buatan terapan. Selain itu,
-                  saya aktif membagikan tutorial teknis melalui konten digital.
-                </p>
+                <p>{t.about.p1}</p>
+                <p>{t.about.p2}</p>
               </div>
 
               <dl className="mt-6 grid grid-cols-1 gap-4 border-t-2 border-ink pt-4 sm:grid-cols-2">
                 <div>
                   <dt className="font-mono text-[10px] uppercase tracking-[0.15em] text-ink-faint">
-                    [ Pendidikan ]
+                    {t.about.eduLabel}
                   </dt>
                   <dd className="mt-1.5 font-display text-sm uppercase leading-tight">
-                    S1 Sistem Informasi, UTDI
+                    {t.about.eduValue}
                   </dd>
                 </div>
                 <div>
                   <dt className="font-mono text-[10px] uppercase tracking-[0.15em] text-ink-faint">
-                    [ Peran ]
+                    {t.about.roleLabel}
                   </dt>
                   <dd className="mt-1.5 font-display text-sm uppercase leading-tight">
-                    Software Engineer / Full-Stack Developer / AI Engineer
+                    {t.hero.roleBadge}
                   </dd>
                 </div>
               </dl>
@@ -599,10 +495,10 @@ function Index() {
           data-reveal
           className="border-b-2 border-ink px-4 py-8 sm:px-6 md:px-10 md:py-12"
         >
-          <SectionHead num="03" title="Keahlian & Teknologi" note="TECH STACK & TOOLS" />
+          <SectionHead num="03" title={t.skills.sectionTitle} note={t.skills.sectionNote} />
 
           <div className="grid gap-px border-2 border-ink bg-ink sm:grid-cols-3">
-            {stacks.map((stack, i) => (
+            {t.skills.categories.map((stack, i) => (
               <div key={stack.category} className="flex flex-col bg-paper">
                 <div className="flex items-center justify-between bg-ink px-4 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-paper">
                   <span>{stack.category}</span>
@@ -634,45 +530,48 @@ function Index() {
           data-reveal
           className="border-b-2 border-ink px-4 py-8 sm:px-6 md:px-10 md:py-12"
         >
-          <SectionHead num="04" title="Proyek Unggulan" note="DEPLOYMENTS & RESEARCH" />
+          <SectionHead num="04" title={t.projects.sectionTitle} note={t.projects.sectionNote} />
 
           <div className="grid gap-px border-2 border-ink bg-ink md:grid-cols-3">
-            {projects.map((project, idx) => (
-              <article key={project.title} className="group flex flex-col bg-paper">
-                <div className="relative aspect-[16/10] border-b-2 border-ink">
-                  <div className="halftone h-full w-full overflow-hidden">
-                    <img
-                      src={project.img}
-                      alt={project.title}
-                      className="h-full w-full object-cover"
-                    />
+            {t.projects.items.map((project, idx) => {
+              const media = projectMedia[idx];
+              return (
+                <article key={project.title} className="group flex flex-col bg-paper">
+                  <div className="relative aspect-[16/10] border-b-2 border-ink">
+                    <div className="halftone h-full w-full overflow-hidden">
+                      <img
+                        src={media?.img ?? p1}
+                        alt={project.title}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    <span className="absolute left-0 top-0 z-10 bg-hazard px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-white">
+                      {project.tag}
+                    </span>
                   </div>
-                  <span className="absolute left-0 top-0 z-10 bg-hazard px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-white">
-                    {project.tag}
-                  </span>
-                </div>
 
-                <div className="flex flex-1 flex-col p-5">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-ink-faint">
-                    UNIT / D-0{idx + 1}
-                  </span>
-                  <h3 className="mt-2 font-display text-lg uppercase leading-none tracking-[-0.01em] md:text-xl">
-                    {project.title}
-                  </h3>
-                  <p className="mt-3 text-xs leading-relaxed text-ink-soft">{project.desc}</p>
-                </div>
+                  <div className="flex flex-1 flex-col p-5">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-ink-faint">
+                      UNIT / D-0{idx + 1}
+                    </span>
+                    <h3 className="mt-2 font-display text-lg uppercase leading-none tracking-[-0.01em] md:text-xl">
+                      {project.title}
+                    </h3>
+                    <p className="mt-3 text-xs leading-relaxed text-ink-soft">{project.desc}</p>
+                  </div>
 
-                <a
-                  href={project.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-auto flex items-center justify-between border-t-2 border-ink px-5 py-3 font-mono text-[11px] font-bold uppercase tracking-[0.12em] transition-colors group-hover:bg-hazard group-hover:text-white"
-                >
-                  <span>Buka Proyek</span>
-                  <ArrowUpRight size={14} />
-                </a>
-              </article>
-            ))}
+                  <a
+                    href={media?.link ?? "#"}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-auto flex items-center justify-between border-t-2 border-ink px-5 py-3 font-mono text-[11px] font-bold uppercase tracking-[0.12em] transition-colors group-hover:bg-hazard group-hover:text-white"
+                  >
+                    <span>{t.projects.cta}</span>
+                    <ArrowUpRight size={14} />
+                  </a>
+                </article>
+              );
+            })}
           </div>
         </section>
 
@@ -691,10 +590,10 @@ function Index() {
           data-reveal
           className="border-b-2 border-ink px-4 py-8 sm:px-6 md:px-10 md:py-12"
         >
-          <SectionHead num="05" title="Pengalaman & Rekam Jejak" note="CAREER & ROLES" />
+          <SectionHead num="05" title={t.experience.sectionTitle} note={t.experience.sectionNote} />
 
           <ol className="border-2 border-ink">
-            {experiences.map((exp, idx) => (
+            {t.experience.items.map((exp, idx) => (
               <li
                 key={exp.role}
                 className="grid gap-3 border-b border-ink p-5 last:border-b-0 md:grid-cols-12 md:gap-6 md:p-6"
@@ -746,10 +645,14 @@ function Index() {
           data-reveal
           className="border-b-2 border-ink px-4 py-8 sm:px-6 md:px-10 md:py-12"
         >
-          <SectionHead num="06" title="Prestasi & Penghargaan" note="HONORS & CITATIONS" />
+          <SectionHead
+            num="06"
+            title={t.achievements.sectionTitle}
+            note={t.achievements.sectionNote}
+          />
 
           <div className="grid gap-px border-2 border-ink bg-ink sm:grid-cols-2 lg:grid-cols-4">
-            {achievements.map((item) => (
+            {t.achievements.items.map((item) => (
               <div
                 key={item.title}
                 className="flex flex-col justify-between bg-paper p-5 transition-colors hover:bg-paper-2"
@@ -785,16 +688,15 @@ function Index() {
           data-reveal
           className="border-b-2 border-ink px-4 py-8 sm:px-6 md:px-10 md:py-12"
         >
-          <SectionHead num="07" title="Kontak & Diskusi" note="GET IN TOUCH" />
+          <SectionHead num="07" title={t.contact.sectionTitle} note={t.contact.sectionNote} />
 
           <div className="grid gap-px border-2 border-ink bg-ink md:grid-cols-12">
             <div className="bg-paper p-6 md:col-span-7 md:p-8">
               <h3 className="font-display text-[clamp(1.6rem,4vw,3rem)] uppercase leading-[0.95] tracking-[-0.03em]">
-                Mari diskusikan ide dan kolaborasi berikutnya.
+                {t.contact.headline}
               </h3>
               <p className="mt-4 max-w-lg text-sm leading-relaxed text-ink-soft">
-                Terbuka untuk kesempatan rekayasa perangkat lunak, eksplorasi keamanan aplikasi web,
-                riset otomasi, maupun kolaborasi konten edukatif.
+                {t.contact.desc}
               </p>
 
               <dl className="mt-6 space-y-3 border-t-2 border-ink pt-4 font-mono text-xs uppercase tracking-[0.06em]">
@@ -831,7 +733,7 @@ function Index() {
 
             <div className="flex flex-col gap-3 bg-paper p-6 md:col-span-5 md:p-8">
               <a href="mailto:arrafinur3@gmail.com" className="btn-fill w-full justify-between">
-                Kirim Pesan Email <ArrowRight size={14} />
+                {t.contact.sendEmail} <ArrowRight size={14} />
               </a>
               <a
                 href="https://wa.me/6285927274835"
@@ -839,7 +741,7 @@ function Index() {
                 rel="noopener noreferrer"
                 className="btn-line w-full justify-between"
               >
-                WhatsApp Langsung <ArrowUpRight size={14} />
+                {t.contact.whatsapp} <ArrowUpRight size={14} />
               </a>
               <a
                 href="/CV_Arrafi_Nur_Hafiz.pdf"
@@ -847,7 +749,7 @@ function Index() {
                 rel="noopener noreferrer"
                 className="btn-line w-full justify-between"
               >
-                Download Resume (PDF) <ExternalLink size={13} />
+                {t.contact.downloadResume} <ExternalLink size={13} />
               </a>
 
               <div aria-hidden="true" className="mt-auto pt-6">
@@ -872,7 +774,7 @@ function Index() {
                 Arrafi Nur Hafiz<span className="text-hazard">®</span>
               </p>
               <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.12em] text-paper/60">
-                © 2026 · Built with modern web architecture · Sheet 01 / 01
+                {t.footer.copyright}
               </p>
             </div>
 
