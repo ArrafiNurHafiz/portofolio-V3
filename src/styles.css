@@ -393,21 +393,44 @@ html {
 .portfolio header.is-scrolled nav { display: none; }
 .portfolio header.is-scrolled.menu-open nav {
   display: flex;
-  top: 58px;
+  flex-direction: column;
+  top: 60px;
   right: 20px;
   left: auto;
   transform: none;
-  width: max-content;
-  max-width: calc(100vw - 40px);
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-  overflow: visible;
-  padding: 8px;
-  border: 1px solid #080808;
-  border-radius: 24px;
-  background: #d9ebfb;
-  box-shadow: 0 12px 30px rgb(0 0 0 / 0.18);
+  width: 210px;
+  max-width: calc(100vw - 32px);
+  flex-wrap: nowrap;
+  gap: 2px;
+  overflow: hidden;
+  padding: 6px;
+  border: 1.5px solid #080808;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 16px 36px rgb(0 0 0 / 0.14);
+}
+.portfolio header.is-scrolled.menu-open nav a {
+  border: 0 !important;
+  border-radius: 12px;
+  padding: 9px 12px;
+  font-size: 11px;
+  justify-content: space-between;
+  background: transparent;
+  color: #080808;
+}
+.portfolio header.is-scrolled.menu-open nav a span {
+  display: inline;
+  font-size: 10px;
+  opacity: 0.45;
+}
+.portfolio header.is-scrolled.menu-open nav a:hover {
+  transform: none;
+  background: #080808;
+  color: #fff;
+}
+.portfolio header.is-scrolled.menu-open nav a:hover span {
+  color: #fff;
+  opacity: 0.7;
 }
 .portfolio #beranda::before {
   transform: translateY(var(--hero-scroll, 0px)) rotate(-34deg);
@@ -435,15 +458,7 @@ html {
 @keyframes section-arrive { from { transform: translateY(24px); opacity: .75; } to { transform: translateY(0); opacity: 1; } }
 .portfolio a:focus-visible, .portfolio button:focus-visible { outline: 3px solid #5344db; outline-offset: 3px; }
 @media (max-width: 767px) {
-  .portfolio header.is-scrolled.menu-open nav {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    right: 12px;
-    width: min(320px, calc(100vw - 24px));
-    padding: 10px;
-  }
-  .portfolio header.is-scrolled.menu-open nav a { justify-content: center; text-align: center; }
-  .portfolio header.is-scrolled.menu-open nav a:last-child { grid-column: 1 / -1; }
+  .portfolio header.is-scrolled.menu-open nav { right: 12px; width: 200px; }
   .hero-stickers span { width: 45px; height: 45px; }
   .hero-stickers span:nth-child(1) { top: 26%; right: 5%; }
   .hero-stickers span:nth-child(2) { bottom: 4%; right: 6%; }
