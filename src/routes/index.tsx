@@ -497,7 +497,7 @@ function Index() {
         >
           <SectionHead num="03" title={t.skills.sectionTitle} note={t.skills.sectionNote} />
 
-          <div className="grid gap-px border-2 border-ink bg-ink sm:grid-cols-3">
+          <div className="grid gap-px border-2 border-ink bg-ink sm:grid-cols-2 lg:grid-cols-4">
             {t.skills.categories.map((stack, i) => (
               <div key={stack.category} className="flex flex-col bg-paper">
                 <div className="flex items-center justify-between bg-ink px-4 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-paper">
