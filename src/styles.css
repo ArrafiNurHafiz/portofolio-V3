@@ -469,14 +469,10 @@ html {
   border-radius: 50%;
   background: #ffdd36;
   color: #080808;
-  animation: sticker-float 5s ease-in-out infinite;
 }
 .hero-stickers span:nth-child(1) { top: 19%; right: 38%; transform: rotate(-12deg); }
-.hero-stickers span:nth-child(2) { bottom: 13%; right: 5%; background: #9be8c1; animation-delay: -1.5s; }
-.hero-stickers span:nth-child(3) { bottom: 8%; left: 48%; background: #e6caff; animation-delay: -3s; }
-@keyframes sticker-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -12px; } }
-.portfolio main > section.is-revealed:not(#beranda) { animation: section-arrive .65s cubic-bezier(.2,.7,.2,1) both; }
-@keyframes section-arrive { from { transform: translateY(24px); opacity: .75; } to { transform: translateY(0); opacity: 1; } }
+.hero-stickers span:nth-child(2) { bottom: 13%; right: 5%; background: #9be8c1; }
+.hero-stickers span:nth-child(3) { bottom: 8%; left: 48%; background: #e6caff; }
 .portfolio a:focus-visible, .portfolio button:focus-visible { outline: 3px solid #5344db; outline-offset: 3px; }
 @media (max-width: 767px) {
   .portfolio header.is-scrolled.menu-open nav { right: 12px; width: 200px; }
@@ -486,35 +482,19 @@ html {
   .hero-stickers span:nth-child(3) { bottom: 3%; left: 4%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .portfolio .hero-stickers span, .portfolio main > section.is-revealed:not(#beranda) { animation: none; }
   .portfolio #beranda::before { transform: rotate(-34deg); }
   .portfolio #beranda::after { transform: rotate(-30deg); }
 }
 
-/* Layered motion: typography leads, then imagery and supporting content follow. */
+/* Layered motion: typography leads, then imagery and supporting content follow via GSAP. */
 .hero-title > span { display: block; overflow: hidden; }
-.hero-title > span > span { display: block; animation: title-enter 1s cubic-bezier(.16,1,.3,1) both; }
-.hero-title > span:nth-child(2) > span { animation-delay: .12s; }
-.hero-title > span:nth-child(3) > span { animation-delay: .24s; }
-@keyframes title-enter { from { transform: translateY(105%); } to { transform: translateY(0); } }
-.portfolio #beranda figure { animation: portrait-enter 1.2s cubic-bezier(.16,1,.3,1) .2s both; }
-@keyframes portrait-enter { from { opacity: 0; transform: translateY(60px) rotate(-4deg) scale(.9); } to { opacity: 1; transform: translateY(0) rotate(3deg) scale(1); } }
+.hero-title > span > span { display: block; }
 .portfolio header.is-scrolled nav { display: flex; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .25s ease, visibility .25s; }
 .portfolio header.is-scrolled.menu-open nav { opacity: 1; visibility: visible; pointer-events: auto; }
 .portfolio nav a { transition: transform .3s cubic-bezier(.16,1,.3,1), background-color .2s, color .2s; }
 .portfolio nav a:hover { transform: translateY(-3px); }
 .portfolio .btn-fill svg, .portfolio .btn-line svg { transition: transform .3s cubic-bezier(.16,1,.3,1); }
 .portfolio .btn-fill:hover svg, .portfolio .btn-line:hover svg { transform: translateX(4px); }
-.portfolio main > section.is-revealed:not(#beranda) { animation: none; }
-.portfolio main > section.is-revealed:not(#beranda) h2,
-.portfolio main > section.is-revealed:not(#beranda) > .grid > *,
-.portfolio main > section.is-revealed:not(#beranda) ol > * { animation: content-enter .85s cubic-bezier(.16,1,.3,1) backwards; }
-.portfolio main > section.is-revealed:not(#beranda) > .grid > :nth-child(2),
-.portfolio main > section.is-revealed:not(#beranda) ol > :nth-child(2) { animation-delay: .12s; }
-.portfolio main > section.is-revealed:not(#beranda) > .grid > :nth-child(3),
-.portfolio main > section.is-revealed:not(#beranda) ol > :nth-child(3) { animation-delay: .24s; }
-.portfolio main > section.is-revealed:not(#beranda) > .grid > :nth-child(4) { animation-delay: .36s; }
-@keyframes content-enter { from { opacity: .4; transform: translateY(42px); } to { opacity: 1; transform: translateY(0); } }
 .work-marquee { display: flex; overflow: hidden; margin: clamp(60px,9vw,140px) 0; }
 .work-marquee-track { display: flex; flex: none; gap: 12px; padding-right: 12px; animation: ticker 18s linear infinite; }
 .work-marquee-track span { display: block; padding: .13em .28em; border-radius: 18px; background: #58a4f5; color: #080808; font-family: var(--font-display); font-size: clamp(2.8rem, 9vw, 8rem); line-height: 1; white-space: nowrap; }
@@ -527,9 +507,5 @@ html {
   @keyframes hero-orbit-b { from { transform: translateY(0) rotate(-30deg); } to { transform: translateY(-120px) rotate(-42deg); } }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero-title > span > span, .portfolio #beranda figure,
-  .portfolio main > section.is-revealed:not(#beranda) h2,
-  .portfolio main > section.is-revealed:not(#beranda) > .grid > *,
-  .portfolio main > section.is-revealed:not(#beranda) ol > *,
   .work-marquee-track, .portfolio #beranda::before, .portfolio #beranda::after { animation: none; }
 }

@@ -1,5 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
 import {
   ArrowUpRight,
   Github,
@@ -110,8 +113,13 @@ function Crosshair({ position }: { position: "tl" | "tr" | "bl" | "br" }) {
   );
 }
 
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(useGSAP, ScrollTrigger);
+}
+
 function Index() {
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const progressBarRef = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [lang, setLang] = useState<Lang>("en");
@@ -132,40 +140,87 @@ function Index() {
 
   const toggleLang = () => setLang((prev) => (prev === "en" ? "id" : "en"));
 
-  useEffect(() => {
-    const handleScroll = () => {
-      const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-      setScrolled(window.scrollY > 160);
-      if (totalHeight > 0) {
-        setScrollProgress((window.scrollY / totalHeight) * 100);
-      }
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
+  useGSAP(
+    () => {
+      ScrollTrigger.create({
+        start: "160px top",
+        onEnter: () => setScrolled(true),
+        onLeaveBack: () => setScrolled(false),
+      });
 
-    const elements = document.querySelectorAll("[data-reveal]");
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-revealed");
-            observer.unobserve(entry.target);
-          }
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        if (progressBarRef.current) {
+          gsap.fromTo(
+            progressBarRef.current,
+            { scaleX: 0 },
+            {
+              scaleX: 1,
+              ease: "none",
+              scrollTrigger: {
+                trigger: containerRef.current,
+                start: "top top",
+                end: "bottom bottom",
+                scrub: 0.15,
+              },
+            },
+          );
+        }
+
+        gsap.from(".hero-title > span > span", {
+          yPercent: 105,
+          duration: 0.9,
+          stagger: 0.12,
+          ease: "power4.out",
+          clearProps: "transform",
         });
-      },
-      { threshold: 0.05, rootMargin: "0px 0px -15px 0px" },
-    );
 
-    elements.forEach((el) => observer.observe(el));
+        gsap.from("#beranda figure", {
+          opacity: 0,
+          y: 50,
+          rotation: -4,
+          scale: 0.92,
+          duration: 1,
+          delay: 0.15,
+          ease: "power3.out",
+          clearProps: "opacity,transform",
+        });
 
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-      observer.disconnect();
-    };
-  }, []);
+        gsap.to(".hero-stickers span", {
+          y: -12,
+          duration: 2.2,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut",
+          stagger: 0.4,
+        });
+
+        gsap.utils.toArray<HTMLElement>("main > section:not(#beranda)").forEach((section) => {
+          const targets = section.querySelectorAll("h2, .grid > *, ol > *");
+          if (!targets.length) return;
+
+          gsap.from(targets, {
+            opacity: 0,
+            y: 36,
+            duration: 0.75,
+            stagger: 0.1,
+            ease: "power3.out",
+            clearProps: "opacity,transform",
+            scrollTrigger: {
+              trigger: section,
+              start: "top 85%",
+              once: true,
+            },
+          });
+        });
+      });
+    },
+    { scope: containerRef },
+  );
 
   return (
-    <div className="portfolio relative min-h-[100dvh] w-full bg-paper text-ink">
+    <div ref={containerRef} className="portfolio relative min-h-[100dvh] w-full bg-paper text-ink">
       <div className="portfolio-ticker" aria-hidden="true">
         <div>{t.ticker}</div>
         <div>{t.ticker}</div>
@@ -178,10 +233,7 @@ function Index() {
 
       {/* Reading progress — hazard red on carbon track */}
       <div aria-hidden="true" className="fixed top-0 left-0 right-0 z-50 h-[3px] bg-ink/15">
-        <div
-          className="h-full bg-hazard origin-left transition-[width] duration-75"
-          style={{ width: `${scrollProgress}%` }}
-        />
+        <div ref={progressBarRef} className="h-full origin-left scale-x-0 bg-hazard" />
       </div>
 
       {/* Header: brand rail + numbered section index */}
