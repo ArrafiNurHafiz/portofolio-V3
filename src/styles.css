@@ -496,7 +496,7 @@ html {
 .portfolio .btn-fill svg, .portfolio .btn-line svg { transition: transform .3s cubic-bezier(.16,1,.3,1); }
 .portfolio .btn-fill:hover svg, .portfolio .btn-line:hover svg { transform: translateX(4px); }
 .work-marquee { display: flex; overflow: hidden; margin: clamp(60px,9vw,140px) 0; }
-.work-marquee-track { display: flex; flex: none; gap: 12px; padding-right: 12px; animation: ticker 18s linear infinite; }
+.work-marquee-track { display: flex; flex: none; gap: 12px; padding-right: 12px; will-change: transform; }
 .work-marquee-track span { display: block; padding: .13em .28em; border-radius: 18px; background: #58a4f5; color: #080808; font-family: var(--font-display); font-size: clamp(2.8rem, 9vw, 8rem); line-height: 1; white-space: nowrap; }
 .work-marquee-track span:nth-child(2) { background: #ffde3c; }
 .work-marquee-track span:nth-child(3) { background: #9be8c1; }

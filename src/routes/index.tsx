@@ -162,59 +162,218 @@ function Index() {
                 trigger: containerRef.current,
                 start: "top top",
                 end: "bottom bottom",
-                scrub: 0.15,
+                scrub: 0.12,
               },
             },
           );
         }
 
-        gsap.from(".hero-title > span > span", {
-          yPercent: 105,
-          duration: 0.9,
-          stagger: 0.12,
-          ease: "power4.out",
-          clearProps: "transform",
-        });
-
-        gsap.from("#beranda figure", {
-          opacity: 0,
-          y: 50,
-          rotation: -4,
-          scale: 0.92,
-          duration: 1,
-          delay: 0.15,
-          ease: "power3.out",
-          clearProps: "opacity,transform",
-        });
+        // 1. Snappy editorial hero entrance timeline
+        const heroTl = gsap.timeline({ defaults: { ease: "expo.out" } });
+        heroTl
+          .from(".hero-title > span > span", {
+            yPercent: 110,
+            duration: 0.72,
+            stagger: 0.08,
+            clearProps: "transform",
+          })
+          .from(
+            "#beranda p, #beranda .btn-fill, #beranda .btn-line",
+            {
+              y: 18,
+              opacity: 0,
+              duration: 0.52,
+              stagger: 0.05,
+              clearProps: "opacity,transform",
+            },
+            "-=0.45",
+          )
+          .from(
+            "#beranda figure",
+            {
+              opacity: 0,
+              y: 44,
+              scale: 0.9,
+              rotation: -6,
+              duration: 0.85,
+              ease: "back.out(1.25)",
+              clearProps: "opacity,transform",
+            },
+            "-=0.55",
+          )
+          .from(
+            ".hero-stickers span",
+            {
+              scale: 0,
+              rotation: -45,
+              opacity: 0,
+              duration: 0.5,
+              stagger: 0.08,
+              ease: "back.out(1.8)",
+              clearProps: "opacity,scale,rotation",
+            },
+            "-=0.6",
+          );
 
         gsap.to(".hero-stickers span", {
-          y: -12,
-          duration: 2.2,
+          y: -10,
+          rotation: "+=6",
+          duration: 2.4,
           repeat: -1,
           yoyo: true,
           ease: "sine.inOut",
-          stagger: 0.4,
+          stagger: 0.35,
+          delay: 0.8,
         });
 
+        // 2. Scroll parallax depth on hero portrait & stickers
+        gsap.to("#beranda figure", {
+          yPercent: -8,
+          rotation: 6,
+          ease: "none",
+          immediateRender: false,
+          scrollTrigger: {
+            trigger: "#beranda",
+            start: "top top",
+            end: "bottom top",
+            scrub: 0.6,
+          },
+        });
+
+        gsap.to(".hero-stickers", {
+          yPercent: -22,
+          ease: "none",
+          scrollTrigger: {
+            trigger: "#beranda",
+            start: "top top",
+            end: "bottom top",
+            scrub: 0.4,
+          },
+        });
+
+        // 3. Work marquee with scroll-velocity timeScale boost
+        const marqueeTween = gsap.to(".work-marquee-track", {
+          xPercent: -100,
+          duration: 18,
+          ease: "none",
+          repeat: -1,
+        });
+
+        let speedResetTimer: ReturnType<typeof setTimeout> | undefined;
+        ScrollTrigger.create({
+          trigger: ".work-marquee",
+          start: "top bottom",
+          end: "bottom top",
+          onUpdate: (self) => {
+            const boost = Math.min(3.5, 1 + Math.abs(self.getVelocity()) / 900);
+            gsap.to(marqueeTween, { timeScale: boost, duration: 0.18, overwrite: true });
+            clearTimeout(speedResetTimer);
+            speedResetTimer = setTimeout(() => {
+              gsap.to(marqueeTween, { timeScale: 1, duration: 0.6, ease: "power2.out" });
+            }, 120);
+          },
+        });
+
+        // 4. Dynamic card pop-in & editorial section reveals
         gsap.utils.toArray<HTMLElement>("main > section:not(#beranda)").forEach((section) => {
-          const targets = section.querySelectorAll("h2, .grid > *, ol > *");
-          if (!targets.length) return;
+          const heading = section.querySelector("h2");
+          const cards = section.querySelectorAll(":scope > .grid > *");
+          const listItems = section.querySelectorAll("ol > *");
 
-          gsap.from(targets, {
-            opacity: 0,
-            y: 36,
-            duration: 0.75,
-            stagger: 0.1,
-            ease: "power3.out",
-            clearProps: "opacity,transform",
-            scrollTrigger: {
-              trigger: section,
-              start: "top 85%",
-              once: true,
-            },
-          });
+          if (heading) {
+            gsap.from(heading, {
+              y: 26,
+              opacity: 0,
+              duration: 0.55,
+              ease: "expo.out",
+              clearProps: "opacity,transform",
+              scrollTrigger: {
+                trigger: section,
+                start: "top 88%",
+                once: true,
+              },
+            });
+          }
+
+          if (cards.length) {
+            gsap.from(cards, {
+              opacity: 0,
+              y: 34,
+              scale: 0.94,
+              rotation: (i: number) => (i % 2 === 0 ? -2.2 : 2.2),
+              duration: 0.65,
+              stagger: 0.07,
+              ease: "back.out(1.2)",
+              clearProps: "opacity,transform",
+              scrollTrigger: {
+                trigger: section,
+                start: "top 84%",
+                once: true,
+              },
+            });
+          }
+
+          if (listItems.length) {
+            gsap.from(listItems, {
+              opacity: 0,
+              x: -24,
+              duration: 0.55,
+              stagger: 0.08,
+              ease: "expo.out",
+              clearProps: "opacity,transform",
+              scrollTrigger: {
+                trigger: section,
+                start: "top 84%",
+                once: true,
+              },
+            });
+          }
         });
+
+        return () => clearTimeout(speedResetTimer);
       });
+
+      // 5. Tactile hover micro-interactions on fine-pointer devices
+      mm.add(
+        "(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)",
+        () => {
+          const cleanups: Array<() => void> = [];
+
+          gsap.utils
+            .toArray<HTMLElement>("main > section:not(#beranda) > .grid > *")
+            .forEach((card) => {
+              const onEnter = () =>
+                gsap.to(card, { y: -4, scale: 1.01, duration: 0.22, ease: "power2.out" });
+              const onLeave = () =>
+                gsap.to(card, { y: 0, scale: 1, duration: 0.28, ease: "power2.out" });
+              card.addEventListener("mouseenter", onEnter);
+              card.addEventListener("mouseleave", onLeave);
+              cleanups.push(() => {
+                card.removeEventListener("mouseenter", onEnter);
+                card.removeEventListener("mouseleave", onLeave);
+              });
+            });
+
+          gsap.utils.toArray<HTMLElement>(".btn-fill, .btn-line").forEach((btn) => {
+            const onEnter = () =>
+              gsap.to(btn, { scale: 1.025, duration: 0.18, ease: "power2.out" });
+            const onLeave = () => gsap.to(btn, { scale: 1, duration: 0.22, ease: "power2.out" });
+            const onDown = () => gsap.to(btn, { scale: 0.97, duration: 0.1, ease: "power2.out" });
+            btn.addEventListener("mouseenter", onEnter);
+            btn.addEventListener("mouseleave", onLeave);
+            btn.addEventListener("pointerdown", onDown);
+            btn.addEventListener("pointerup", onEnter);
+            cleanups.push(() => {
+              btn.removeEventListener("mouseenter", onEnter);
+              btn.removeEventListener("mouseleave", onLeave);
+              btn.removeEventListener("pointerdown", onDown);
+              btn.removeEventListener("pointerup", onEnter);
+            });
+          });
+
+          return () => cleanups.forEach((fn) => fn());
+        },
+      );
     },
     { scope: containerRef },
   );
