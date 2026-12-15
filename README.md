@@ -4,18 +4,16 @@ Official Portfolio Website of **Arrafi Nur Hafiz** — Full-Stack Developer & Se
 
 ## Visual direction
 
-The portfolio uses a playful, high-contrast visual direction inspired by Slush:
-rounded panels, bold display type, pill navigation, bright color blocks, and a
-moving introductory ticker. The navigation condenses after scrolling and can
-be reopened with its menu button. Decorative hero movement and section reveals
-include staggered typography and cards, scroll-linked motion where supported,
-and a moving skills marquee. They respect the system reduced-motion preference.
-Existing portfolio content and destinations remain the source of truth.
+The Rapydev portfolio opens on a cutting mat with a movable 3D keycap.
+Scroll through the portraits, interactive skills demo, competition photos,
+and selected projects, or jump to a section using the navigation.
+English and Indonesian are available throughout. With reduced motion enabled,
+the portfolio switches to a shorter layout with manual gallery controls.
 
 ## Tech Stack
 - **Framework**: [TanStack Start](https://tanstack.com/start) + [React 19](https://react.dev)
 - **Bundler & Tooling**: [Vite](https://vitejs.dev) + [Bun](https://bun.sh)
-- **Styling**: [Tailwind CSS v4](https://tailwindcss.com) + [Lucide Icons](https://lucide.dev)
+- **Visuals**: CSS, local variable fonts, WebGL and Canvas 2D
 - **Routing**: [TanStack Router](https://tanstack.com/router)
 - **Data Fetching**: [TanStack Query](https://tanstack.com/query)
 
