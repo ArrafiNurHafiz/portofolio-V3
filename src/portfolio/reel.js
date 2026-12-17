@@ -82,8 +82,9 @@ export function createReel(canvas, images) {
   function draw(index, position) {
     const id = (index + images.length) % images.length;
     const img = images[id];
-    if (!img.naturalWidth) return false;
     if (!textures[id]) {
+      // The browser can know the dimensions before the full texture is available.
+      if (!img.complete || !img.naturalWidth) return false;
       textures[id] = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, textures[id]);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
