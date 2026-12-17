@@ -7,6 +7,9 @@ Official Portfolio Website of **Arrafi Nur Hafiz** — Full-Stack Developer & Se
 The Rapydev portfolio opens on a cutting mat with a movable 3D keycap.
 Scroll through the portraits, interactive skills demo, competition photos,
 and selected projects, or jump to a section using the navigation.
+The [project gallery](https://porto.rapydev.my.id/#galeri) pairs live demos with
+their public GitHub repositories. Scroll, swipe across the 3D prints, or use the
+arrow buttons to browse. The selection and previews are curated locally.
 English and Indonesian are available throughout. With reduced motion enabled,
 the portfolio switches to a shorter layout with manual gallery controls.
 

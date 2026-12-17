@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { mountPortfolio } from "@/portfolio/motion.js";
+import { ProjectGallery } from "@/portfolio/ProjectGallery";
 import stylesheet from "@/portfolio/portfolio.css?url";
 import pencil from "@/assets/pencil.webp";
 import clip from "@/assets/clip.webp";
@@ -10,6 +11,8 @@ import sitting from "@/assets/sitting.webp";
 import mirror from "@/assets/mirror.webp";
 import hack from "@/assets/hack.webp";
 import utdi from "@/assets/utdi.webp";
+import utdiAwards from "@/assets/utdi-awards.webp";
+import gayatama from "@/assets/gayatama.webp";
 import nutri from "@/assets/p1.jpg";
 import ruang from "@/assets/p2.jpg";
 import autoSec from "@/assets/hero.jpg";
@@ -40,6 +43,7 @@ function Index() {
         <Awards />
         <Competitions />
         <Projects />
+        <ProjectGallery />
         <Resume />
       </main>
       <Contact />
@@ -495,6 +499,57 @@ function Awards() {
   );
 }
 
+const competitionPhotos = [
+  {
+    id: "hack",
+    image: hack,
+    width: 720,
+    height: 1280,
+    alt: "HackSphere team presenting ELISE",
+    title: "CompSphere 12",
+    event: "HackSphere",
+    en: "Our team earned the highest pitching score at the International Web3 Hackathon.",
+    indonesian: "Tim kami meraih nilai presentasi tertinggi di International Web3 Hackathon.",
+  },
+  {
+    id: "utdi",
+    image: utdi,
+    width: 621,
+    height: 784,
+    alt: "Nutri-Share • ShareVolution • UTDI",
+    title: "Nutri-Share",
+    event: "IEEE YESIST12",
+    en: "My team, ShareVolution, took Nutri-Share to the 2026 IEEE YESIST12 Grand Final.",
+    indonesian:
+      "Bersama tim ShareVolution, saya membawa Nutri-Share ke Grand Final IEEE YESIST12 2026.",
+  },
+  {
+    id: "utdi-awards",
+    image: utdiAwards,
+    width: 627,
+    height: 783,
+    alt: "Nurul Layli & Arrafi Nur Hafiz • UTDI",
+    title: "UTDI",
+    event: "2 Silver · 1 Bronze",
+    eventId: "2 Perak · 1 Perunggu",
+    en: "Nurul Layli and I won silver for Nutri-Share and Ruang Aman, and bronze for SmartBank Syariah AI.",
+    indonesian:
+      "Bersama Nurul Layli, saya meraih perak untuk Nutri-Share dan Ruang Aman, serta perunggu untuk SmartBank Syariah AI.",
+  },
+  {
+    id: "gayatama",
+    image: gayatama,
+    width: 624,
+    height: 784,
+    alt: "Tim Bismillah Menang • Grand Final GAYATAMA 5",
+    title: "Ruang Aman",
+    event: "GAYATAMA 5 · UNESA",
+    en: "Our team, Bismillah Menang, reached the Grand Final of UNESA’s International Web Technology Competition with Ruang Aman.",
+    indonesian:
+      "Tim kami, Bismillah Menang, melaju ke Grand Final International Web Technology Competition UNESA dengan Ruang Aman.",
+  },
+];
+
 function Competitions() {
   return (
     <section id="dokumentasi" className="chapter competition">
@@ -504,49 +559,37 @@ function Competitions() {
           <span>2026</span>
         </div>
         <div className="strip">
-          <article>
-            <div>
-              <span className="micro">01 / 02</span>
-              <h2>CompSphere 12</h2>
-              <h3>HackSphere</h3>
-              <p data-id="Tim kami meraih nilai presentasi tertinggi di International Web3 Hackathon.">
-                Our team earned the highest pitching score at the International Web3 Hackathon.
-              </p>
-            </div>
-            <button data-full="hack">
-              <img
-                id="hack"
-                src={hack}
-                alt="HackSphere team presenting ELISE"
-                width="720"
-                height="1280"
-              />
-            </button>
-          </article>
-          <article>
-            <div>
-              <span className="micro">02 / 02</span>
-              <h2>Nutri-Share</h2>
-              <h3>IEEE YESIST12</h3>
-              <p data-id="Bersama tim ShareVolution, saya membawa Nutri-Share ke Grand Final IEEE YESIST12 2026.">
-                My team, ShareVolution, took Nutri-Share to the 2026 IEEE YESIST12 Grand Final.
-              </p>
-            </div>
-            <button data-full="utdi">
-              <img
-                id="utdi"
-                src={utdi}
-                alt="Nutri-Share • ShareVolution • UTDI"
-                width="621"
-                height="784"
-              />
-            </button>
-          </article>
+          {competitionPhotos.map((photo, index) => (
+            <article key={photo.id}>
+              <div>
+                <span className="micro">
+                  {String(index + 1).padStart(2, "0")} /{" "}
+                  {String(competitionPhotos.length).padStart(2, "0")}
+                </span>
+                <h2>{photo.title}</h2>
+                <h3 data-id={photo.eventId}>{photo.event}</h3>
+                <p data-id={photo.indonesian}>{photo.en}</p>
+              </div>
+              <button data-full={photo.id}>
+                <img
+                  id={photo.id}
+                  src={photo.image}
+                  alt={photo.alt}
+                  width={photo.width}
+                  height={photo.height}
+                />
+              </button>
+            </article>
+          ))}
         </div>
         <div className="strip-nav">
-          <button aria-label="CompSphere 12">←</button>
+          <button aria-label="Previous photo" data-label="Foto sebelumnya">
+            ←
+          </button>
           <i></i>
-          <button aria-label="Nutri-Share">→</button>
+          <button aria-label="Next photo" data-label="Foto berikutnya">
+            →
+          </button>
         </div>
       </div>
     </section>
@@ -559,7 +602,9 @@ function Projects() {
       <div className="projects">
         <div className="line micro">
           <span data-id="Proyek pilihan">Selected projects</span>
-          <a href="https://github.com/ArrafiNurHafiz">GitHub</a>
+          <a href="#galeri">
+            <span data-id="Galeri proyek">Project gallery</span> <span aria-hidden="true">↓</span>
+          </a>
         </div>
         <div className="showcase">
           <div className="choices" role="group" aria-label="Projects" data-label="Proyek">

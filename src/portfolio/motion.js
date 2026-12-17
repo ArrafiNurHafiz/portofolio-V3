@@ -19,6 +19,7 @@ import keyUrl from "../assets/key.bin?url";
 import handUrl from "../assets/hand.bin?url";
 import animationUrl from "../assets/animation.bin?url";
 import atlasUrl from "../assets/atlas.webp";
+import { createReel } from "./reel.js";
 
 const { sin, cos, PI } = Math;
 
@@ -243,7 +244,7 @@ export function mountPortfolio(setHash) {
     hm,
     tracks,
     oldProject = 0;
-  const canvases = [$(".world"), $(".key-stage canvas"), $(".prop")];
+  const canvases = [$(".world"), $(".key-stage canvas"), $(".prop"), $(".repo-heading canvas")];
   const show = (e, a) => {
     e.style.visibility = a > 0 ? "visible" : "hidden";
     e.style.opacity = clamp(a);
@@ -302,7 +303,8 @@ export function mountPortfolio(setHash) {
           e.preventDefault();
           if (index === 0) mainRender = renderer(0, true);
           else if (index === 1) stageRender = renderer(1, true);
-          else props = renderer(2, true);
+          else if (index === 2) props = renderer(2, true);
+          else repoRenderer = renderer(3, true);
           resize();
         },
         { once: true },
@@ -326,7 +328,7 @@ export function mountPortfolio(setHash) {
     return { render, resizeCanvas };
   }
   // Local range progression is measured from the bottom of the viewport.
-  const chapters = all(".chapter"),
+  const chapters = all(".chapter, .reel, .repo-index"),
     album = $(".album"),
     prints = all(".print"),
     profile = $(".profile"),
@@ -339,6 +341,8 @@ export function mountPortfolio(setHash) {
   const competition = $(".competition"),
     strip = $(".strip"),
     docs = all(".strip article"),
+    photoButtons = all(".strip-nav button"),
+    photoProgress = $(".strip-nav i"),
     lod = $(".loupe");
   const viewer = $("#viewer"),
     legend = $("#legend"),
@@ -452,9 +456,13 @@ export function mountPortfolio(setHash) {
         else staticPrint(n);
       }),
   );
-  all(".strip-nav button").forEach(
-    (b, i) => (b.onclick = () => jump(competition, 1 + (i * layout.width) / layout.height)),
-  );
+  photoButtons.forEach((button, i) => {
+    listen(button, "click", () => {
+      const index = Math.round(easedX / layout.width) + (i ? 1 : -1);
+      if (index < 0 || index >= docs.length) return;
+      jump(competition, 1 + (index * layout.width) / layout.height);
+    });
+  });
   details.forEach(
     (d, i) =>
       (d.querySelector("summary").onclick = (e) => {
@@ -561,8 +569,175 @@ export function mountPortfolio(setHash) {
     },
     { passive: true },
   );
+  const reel = $(".reel"),
+    reelStage = $(".reel-stage"),
+    reelCanvas = $(".reel-stage canvas"),
+    reelLink = $(".reel-stage a"),
+    reelTitle = $("#gallery-title"),
+    reelCount = $(".reel-controls b"),
+    reelButtons = all(".reel-controls button"),
+    demos = all(".demo-grid article"),
+    previews = all(".demo-grid img"),
+    repoIndex = $(".repo-index"),
+    repoTitle = $(".repo-heading h3"),
+    repoRows = all(".repo-list > a");
+  let deck,
+    reelSize,
+    repoSize,
+    repoRenderer,
+    swipeStart,
+    selected = -1,
+    deckLength = 1,
+    repoTops = [];
+  function selectDemo(index) {
+    selected = index;
+    demos.forEach((item, i) => {
+      item.inert = index !== i;
+      if (item.inert) item.removeAttribute("style");
+    });
+    reelCount.textContent = String(index + 1).padStart(2, "0");
+    reelButtons[0].setAttribute("aria-disabled", String(index === 0));
+    reelButtons[1].setAttribute("aria-disabled", String(index === demos.length - 1));
+    reelLink.href = demos[index].querySelector("a").href;
+    reelLink.style.backgroundImage = `url("${previews[index].src}")`;
+  }
+  function stepDemo(delta) {
+    const index = selected + delta;
+    if (!active || index < 0 || index >= demos.length) return;
+    stopWheel();
+    scrollTo({
+      top: reel.offsetTop + (deckLength * index) / (demos.length - 1),
+      behavior: "smooth",
+    });
+  }
+  reelButtons.forEach((button, i) => listen(button, "click", () => stepDemo(i ? 1 : -1)));
+  listen(reel, "keydown", (e) => {
+    if (!active || e.altKey || e.metaKey || e.ctrlKey) return;
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    stepDemo(e.key === "ArrowRight" ? 1 : -1);
+  });
+  listen(
+    reelStage,
+    "touchstart",
+    (e) => {
+      swipeStart = e.touches.length === 1 ? e.touches[0] : null;
+    },
+    { passive: true },
+  );
+  listen(
+    reelStage,
+    "touchend",
+    (e) => {
+      if (!swipeStart) return;
+      const dx = e.changedTouches[0].clientX - swipeStart.clientX;
+      const dy = e.changedTouches[0].clientY - swipeStart.clientY;
+      swipeStart = null;
+      if (Math.abs(dx) < Math.max(38, Math.abs(dy) * 1.5)) return;
+      if (e.cancelable) e.preventDefault();
+      drag = false;
+      stepDemo(dx < 0 ? 1 : -1);
+    },
+    { passive: false },
+  );
+  listen(reelCanvas, "webglcontextlost", (e) => {
+    e.preventDefault();
+    deck = null;
+    reelStage.classList.remove("rendered");
+  });
+  listen(reelCanvas, "webglcontextrestored", () => {
+    deck = undefined;
+    wake();
+  });
+
+  let titleProgress = -1,
+    repoProgress = -1;
+  function reelPose(r, now, top) {
+    if (deck === undefined) {
+      previews.forEach((img) => (img.loading = "eager"));
+      try {
+        deck = createReel(reelCanvas, previews);
+        deck?.resize(...reelSize);
+      } catch (error) {
+        console.warn("Gallery WebGL", error);
+        deck = null;
+      }
+    }
+    const progress = clamp((y - top) / deckLength),
+      raw = progress * (demos.length - 1),
+      base = Math.floor(raw),
+      position = base + smooth(raw - base, 0.14, 0.86),
+      index = Math.round(position),
+      entering = smooth(r, 0.18, 1),
+      leaving = smooth(y - top - deckLength, 0, layout.height * 0.9),
+      reveal = entering * (1 - leaving);
+    if (selected !== index) selectDemo(index);
+    if (deck) {
+      const drawn = deck.render(position, reveal, now / 1000, mx, my);
+      reelStage.classList.toggle("rendered", drawn);
+      if (!document.hidden && reveal > 0) wake();
+    } else {
+      reelLink.style.transform = `perspective(900px) rotateY(${mx * 8}deg) rotateX(${-my * 6}deg) rotate(${(position - index) * 18}deg) scale(${reveal})`;
+    }
+    if (entering !== titleProgress || dirty || !reelTitle.firstElementChild) {
+      letters(reelTitle, entering);
+      titleProgress = entering;
+    }
+    const slide = position - index;
+    pose(
+      demos[index],
+      reveal * (1 - 0.68 * smooth(Math.abs(slide), 0.06, 0.5)),
+      `translate3d(${-slide * 19}%,${(1 - reveal) * 45}%,0)`,
+    );
+  }
+
+  function repoPose(r, now) {
+    if (!repoRenderer) {
+      repoRenderer = renderer(3);
+      repoRenderer.resizeCanvas(repoSize.width, repoSize.height);
+    }
+    const { width, height } = repoSize,
+      t = now / 1000;
+    const entry = smooth(r, 0.05, 0.76);
+    if (entry !== repoProgress || dirty || !repoTitle.firstElementChild) {
+      letters(repoTitle, entry);
+      repoProgress = entry;
+    }
+    if (dirty || y !== oldU * layout.height) {
+      repoRows.forEach((row, i) => {
+        const p = smooth(y + layout.height - repoTops[i], 0, layout.height * 0.26);
+        // Offscreen links must remain in the tab order as the index unfolds.
+        row.style.opacity = p;
+        row.style.transform = `perspective(900px) translateY(${(1 - p) * 46}px) rotateX(${(1 - p) * -55}deg)`;
+      });
+    }
+    repoRenderer.render(
+      {
+        key: {
+          rot: chain(
+            X(-0.78 + my * 0.22),
+            Y(mx * 0.3 + (1 - entry) * PI + sin(t) * 0.23),
+            Z(-0.3 + r * 0.56),
+          ),
+          scale: 0.04,
+          offset: [0, 0, -0.54],
+        },
+        ox: width * 0.5,
+        oy: height * (0.5 + 0.04 * sin(t * 1.7)),
+        focus: Math.min(width, height) * 3.5 * entry,
+        light: 0.25,
+        time: t,
+        handFrame: 0,
+      },
+      repoSize,
+      mx,
+      my,
+    );
+    if (!document.hidden && canvases[3].dataset.renderer === "webgl" && r > 0 && r < 1.5) wake();
+  }
   function measure() {
     if (!active) {
+      selected = -1;
       chapters.forEach((s) =>
         s.querySelectorAll("[style]").forEach((e) => e.removeAttribute("style")),
       );
@@ -573,7 +748,18 @@ export function mountPortfolio(setHash) {
       return;
     }
     let { width: w, height: h } = layout;
-    set(competition, "--pages", 1 + w / h + 0.3);
+    set(competition, "--pages", 1.3 + ((docs.length - 1) * w) / h);
+    if (selected < 0) selectDemo(0);
+    deckLength = Math.max(1, reel.offsetHeight - h);
+    const rw = reelStage.clientWidth,
+      rh = reelStage.clientHeight;
+    const size = Math.min(rw * (w <= 900 ? 0.81 : 0.56), rh * 1.28);
+    reelSize = [rw, rh, size];
+    reelLink.style.width = `${size}px`;
+    deck?.resize(...reelSize);
+    repoSize = { width: canvases[3].clientWidth, height: canvases[3].clientHeight };
+    repoRenderer?.resizeCanvas(repoSize.width, repoSize.height);
+    repoTops = repoRows.map((row) => repoIndex.offsetTop + row.offsetTop);
     ranges = chapters.map((s) => ({ s, top: s.offsetTop, height: s.offsetHeight, was: false }));
     if (!props) props = renderer(2);
     props.resizeCanvas(w, h);
@@ -857,7 +1043,7 @@ export function mountPortfolio(setHash) {
   }
   function socialPose(r, small, dt, initial) {
     let { width: w, height: h } = layout;
-    let offset = clamp((r - 1) * h, 0, w);
+    const offset = clamp((r - 1) * h, 0, w * (docs.length - 1));
     if (initial) clipT = r >= 1 ? 1 : 0;
     if (r < 0.01) clipT = 0;
     if (r > 0.4 && clipT < 1) {
@@ -867,16 +1053,17 @@ export function mountPortfolio(setHash) {
     easedX = initial ? offset : mix(easedX, offset, 1 - Math.exp(-10 * dt));
     if (Math.abs(easedX - offset) > 0.2) wake();
     const f = easedX / w;
-    set($(".strip-nav i"), "--progress", 50 + 50 * f + "%");
+    const current = Math.round(f);
+    photoButtons[0].setAttribute("aria-disabled", String(current === 0));
+    photoButtons[1].setAttribute("aria-disabled", String(current === docs.length - 1));
+    set(photoProgress, "--progress", (100 * (1 + f)) / docs.length + "%");
     strip.style.transform = "translate3d(" + -offset * Number(!small) + "px,0,0)";
     docs.forEach((el, i) => {
-      el.inert = Math.abs(i - f) > 0.5;
-      const alpha = small ? (i === 0 ? 1 - smooth(f, 0.25, 1) : 1) : 1;
-      pose(
-        el,
-        alpha,
-        "translate3d(" + (small ? (i === 1 ? 100 * (1 - f) : -40 * f) : 0) + "%,0,0)",
-      );
+      el.inert = i !== current;
+      const distance = i - f;
+      const alpha = small ? 1 - smooth(-distance, 0.25, 1) : 1;
+      const shift = small ? distance * (distance < 0 ? 40 : 100) : 0;
+      pose(el, alpha, `translate3d(${shift}%,0,0)`);
       const b = el.querySelector("button");
       b.style.clipPath = "inset(0 " + (small ? 0 : (1 - expo(clipT)) * 100) + "% 0 0)";
       el.firstElementChild.style.transform = "translateX(" + (i - f) * 18 + "%)";
@@ -940,6 +1127,8 @@ export function mountPortfolio(setHash) {
       if (s === album) albumPose(r, small);
       else if (s === studio) deskPose(r, small, dt, now);
       else if (s === competition) socialPose(r, small, dt, !range.was || dirty);
+      else if (s === reel) reelPose(r, now, top);
+      else if (s === repoIndex) repoPose(r, now);
       else if (s.id === "pengalaman" || s.id === "prestasi") records(s, r);
       else ending(s, r, now);
       range.was = true;
@@ -1276,6 +1465,7 @@ export function mountPortfolio(setHash) {
     clearTimeout(copyTimer);
     layoutObserver.disconnect();
     gridObserver.disconnect();
+    deck?.dispose();
     root.classList.remove("playing", "sequence");
     root.lang = "en";
   };

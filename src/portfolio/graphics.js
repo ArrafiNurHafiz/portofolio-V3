@@ -247,18 +247,11 @@ void main(){
  rgb+=glow*bands*(edge*.39+shine*.7+.06)*sweep;
  gl_FragColor=vec4(rgb+rough*.014,1.);
 }`;
-function createGL(canvas, keyMesh, handMesh, image) {
-  const gl = canvas.getContext("webgl", {
-    alpha: true,
-    antialias: true,
-    premultipliedAlpha: true,
-    powerPreference: "high-performance",
-  });
-  if (!gl) return null;
+export function useProgram(gl, vertex, fragment) {
   const program = gl.createProgram();
   for (const [kind, source] of [
-    [gl.VERTEX_SHADER, vertexShader],
-    [gl.FRAGMENT_SHADER, fragmentShader],
+    [gl.VERTEX_SHADER, vertex],
+    [gl.FRAGMENT_SHADER, fragment],
   ]) {
     const sh = gl.createShader(kind);
     gl.shaderSource(sh, source);
@@ -270,6 +263,18 @@ function createGL(canvas, keyMesh, handMesh, image) {
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
   gl.useProgram(program);
+  return program;
+}
+
+function createGL(canvas, keyMesh, handMesh, image) {
+  const gl = canvas.getContext("webgl", {
+    alpha: true,
+    antialias: true,
+    premultipliedAlpha: true,
+    powerPreference: "high-performance",
+  });
+  if (!gl) return null;
+  const program = useProgram(gl, vertexShader, fragmentShader);
   const loc = Object.fromEntries(
     ["rotation", "size", "shift", "projection", "glow", "phase", "clock", "cursor", "atlas"].map(
       (x) => [x, gl.getUniformLocation(program, x)],
